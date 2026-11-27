@@ -4,9 +4,11 @@ parser.out
 
 # cache do Python
 __pycache__/
-# interpretador MEPA da professora (não versionar)
+
+# interpretador MEPA da professora e código MEPA gerado (não versionar)
 interpretador/
 *.mepa
-*.mepa
+
+# documentos internos da dupla
 CONTEXTO.md
 PLANEJAMENTO.md

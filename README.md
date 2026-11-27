@@ -50,7 +50,7 @@ Digitando `5`, a saída é `120`.
 
 | Arquivo | O que faz |
 |---|---|
-| `coda.py` | programa principal: lê o arquivo, roda as análises e gera o MEPA |
+| `coda.py` | programa principal: lê o arquivo, roda as análises e gera o MEPA (ou mostra uma etapa, com as opções abaixo) |
 | `lexico.py` | análise léxica |
 | `sintatico.py` | análise sintática com o PLY, monta a AST |
 | `arvore_ast.py` | classes dos nós da AST e a função que imprime a árvore |
@@ -58,22 +58,30 @@ Digitando `5`, a saída é `120`.
 | `tabela_simbolos.py` | tabela de símbolos |
 | `semantico.py` | análise semântica |
 | `mepa.py` | gerador de código MEPA |
-| `testa_lexico.py` | roda só o léxico e lista os tokens |
-| `testa_sintatico.py` | roda o léxico e o sintático e imprime a AST |
-| `testa_semantico.py` | roda até o semântico e mostra os erros e a tabela de símbolos |
-| `testes/` | programas de teste, separados por fase |
+| `testes/` | programas de teste, separados por fase, e os testes da professora em `testes/professora` |
 | `ply/` | biblioteca PLY 3.11 |
 
-## Testando cada fase
+## Vendo cada etapa
 
 ```
-python testa_lexico.py testes/lexico/numeros.txt
-python testa_sintatico.py testes/sintatico/valido.txt
-python testa_semantico.py testes/semantico/retorno.txt
-python coda.py testes/mepa/controle.txt
+python coda.py testes/mepa/fatorial.txt --tokens
+python coda.py testes/mepa/fatorial.txt --ast
+python coda.py testes/mepa/fatorial.txt --tabela
 ```
 
-Na pasta `testes/sintatico`, os arquivos que começam com `erro_` devem ser rejeitados. Na pasta `testes/semantico`, cada arquivo tem erros de um tipo, menos o `declaracoes_ok.txt`, que é aceito. Os programas de `testes/mepa` foram rodados no interpretador da MEPA.
+- `--tokens` lista os tokens, com a linha e o valor de cada um.
+- `--ast` mostra a árvore depois da análise semântica, já com o símbolo da tabela ligado a cada declaração e a cada nome usado.
+- `--tabela` mostra todos os símbolos declarados: variáveis globais, funções (com os tipos dos parâmetros), parâmetros e variáveis locais.
+
+Com uma dessas opções, o compilador mostra só a etapa pedida, junto com os erros que encontrar, e não gera MEPA.
+
+## Testes
+
+- `testes/lexico`: use `--tokens`.
+- `testes/sintatico`: use `--ast`. Os arquivos que começam com `erro_` devem dar erro sintático. Os outros devem mostrar a árvore. Esses testes conferem só a gramática, então alguns usam nomes não declarados e mostram erros semânticos depois da árvore.
+- `testes/semantico`: use `--tabela`. Cada arquivo tem erros de um tipo, menos o `declaracoes_ok.txt`, que é aceito.
+- `testes/mepa`: compile e rode no interpretador da MEPA.
+- `testes/professora`: os programas de teste da professora. Os `erro_` são rejeitados com a mensagem e a linha do erro, e os `ok_` geram MEPA com a saída esperada. O `ok_02` ainda tem declarações no meio dos comandos e é rejeitado, porque a especificação exige as declarações no começo; isso foi avisado à professora.
 
 ## Decisões de implementação
 
