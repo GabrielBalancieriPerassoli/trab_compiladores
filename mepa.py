@@ -14,7 +14,7 @@ class GeradorMepa(Visitador):
         '==': 'CMIG', '!=': 'CMDG', '&&': 'CONJ', '||': 'DISJ',
     }
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.codigo = []
         self.contador_rotulos = 0
         self.nivel_atual = 0
@@ -25,7 +25,7 @@ class GeradorMepa(Visitador):
         self.visita(programa)
         return '\n'.join(self.codigo)
 
-    def gere(self, instrucao: str):
+    def gere(self, instrucao: str) -> None:
         self.codigo.append(instrucao)
 
     def novo_rotulo(self) -> str:
@@ -47,7 +47,7 @@ class GeradorMepa(Visitador):
 
     # ---------- programa ----------
 
-    def visita_Programa(self, no: ast.Programa):
+    def visita_Programa(self, no: ast.Programa) -> None:
         self.gere('INPP')
         if no.variaveis:
             self.gere(f'AMEM {len(no.variaveis)}')
@@ -73,7 +73,7 @@ class GeradorMepa(Visitador):
 
     # ---------- declarações ----------
 
-    def visita_Func(self, no: ast.Func):
+    def visita_Func(self, no: ast.Func) -> None:
         s = no.simbolo
         nivel_anterior = self.nivel_atual
         funcao_anterior = self.funcao_atual
@@ -98,12 +98,12 @@ class GeradorMepa(Visitador):
 
     # ---------- comandos ----------
 
-    def visita_Atrib(self, no: ast.Atrib):
+    def visita_Atrib(self, no: ast.Atrib) -> None:
         s = no.variavel.simbolo
         self.visita(no.expressao)
         self.gere(f'ARMZ {s.nivel},{self.deslocamento(s)}')
 
-    def visita_If(self, no: ast.If):
+    def visita_If(self, no: ast.If) -> None:
         rotulo_fim = self.novo_rotulo()
         self.visita(no.condicao)
 
@@ -123,7 +123,7 @@ class GeradorMepa(Visitador):
 
         self.gere(f'{rotulo_fim}: NADA')
 
-    def visita_While(self, no: ast.While):
+    def visita_While(self, no: ast.While) -> None:
         rotulo_inicio = self.novo_rotulo()
         rotulo_fim = self.novo_rotulo()
 
@@ -135,53 +135,53 @@ class GeradorMepa(Visitador):
         self.gere(f'DSVS {rotulo_inicio}')
         self.gere(f'{rotulo_fim}: NADA')
 
-    def visita_Return(self, no: ast.Return):
+    def visita_Return(self, no: ast.Return) -> None:
         s = self.funcao_atual
         self.visita(no.expressao)
         self.gere(f'ARMZ {self.nivel_atual},{self.deslocamento_retorno()}')
         self.gere(f'DSVS {s.rotulo_saida}')
 
-    def visita_Read(self, no: ast.Read):
+    def visita_Read(self, no: ast.Read) -> None:
         for variavel in no.leitura:
             s = variavel.simbolo
             self.gere('LEIT')
             self.gere(f'ARMZ {s.nivel},{self.deslocamento(s)}')
 
-    def visita_Print(self, no: ast.Print):
+    def visita_Print(self, no: ast.Print) -> None:
         for expressao in no.escrita:
             self.visita(expressao)
             self.gere('IMPR')
 
-    def visita_ChamadaCmd(self, no: ast.ChamadaCmd):
+    def visita_ChamadaCmd(self, no: ast.ChamadaCmd) -> None:
         self.visita(no.chamada)
         if no.chamada.simbolo.tipo != 'void':
             self.gere('DMEM 1')
 
     # ---------- expressões ----------
 
-    def visita_Numero(self, no: ast.Numero):
+    def visita_Numero(self, no: ast.Numero) -> None:
         self.gere(f'CRCT {no.valor}')
 
-    def visita_Booleano(self, no: ast.Booleano):
+    def visita_Booleano(self, no: ast.Booleano) -> None:
         self.gere(f'CRCT {1 if no.valor else 0}')
 
-    def visita_Id(self, no: ast.Id):
+    def visita_Id(self, no: ast.Id) -> None:
         s = no.simbolo
         self.gere(f'CRVL {s.nivel},{self.deslocamento(s)}')
 
-    def visita_Binaria(self, no: ast.Binaria):
+    def visita_Binaria(self, no: ast.Binaria) -> None:
         self.visita(no.esquerda)
         self.visita(no.direita)
         self.gere(self.operadores[no.operador])
 
-    def visita_Unaria(self, no: ast.Unaria):
+    def visita_Unaria(self, no: ast.Unaria) -> None:
         self.visita(no.expressao)
         if no.operador == '-':
             self.gere('INVR')
         else:
             self.gere('NEGA')
 
-    def visita_Chamada(self, no: ast.Chamada):
+    def visita_Chamada(self, no: ast.Chamada) -> None:
         s = no.simbolo
         if s.tipo != 'void':
             self.gere('AMEM 1')

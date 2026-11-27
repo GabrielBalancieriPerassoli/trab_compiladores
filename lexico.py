@@ -1,3 +1,4 @@
+from __future__ import annotations
 import ply.lex as lex
 
 # ---------- LÉXICO ----------
@@ -59,37 +60,37 @@ class AnalisadorLexico:
 
     t_ignore = ' \t'
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.tem_erro = False
         self.lexer = lex.lex(module=self)
 
-    def t_ID(self, t):
+    def t_ID(self, t: lex.LexToken) -> lex.LexToken:
         r'[A-Za-z][A-Za-z0-9_]*'
         t.type = self.reservadas.get(t.value, 'ID')
         return t
 
-    def t_NUM(self, t):
+    def t_NUM(self, t: lex.LexToken) -> lex.LexToken:
         r'[0-9]+'
         t.value = int(t.value)
         return t
 
-    def t_NOVALINHA(self, t):
+    def t_NOVALINHA(self, t: lex.LexToken) -> None:
         r'\n+'
         t.lexer.lineno += len(t.value)
 
-    def t_COMENTARIO(self, t):
+    def t_COMENTARIO(self, t: lex.LexToken) -> None:
         r'//[^\n]*'
         pass
 
-    def t_error(self, t):
+    def t_error(self, t: lex.LexToken) -> None:
         self.tem_erro = True
         print(f"ERRO léxico - símbolo ilegal '{t.value[0]}' na linha {t.lineno}")
         t.lexer.skip(1)
 
-    def input(self, data):
+    def input(self, data: str) -> None:
         self.tem_erro = False
         self.lexer.lineno = 1
         self.lexer.input(data)
 
-    def token(self):
+    def token(self) -> lex.LexToken | None:
         return self.lexer.token()

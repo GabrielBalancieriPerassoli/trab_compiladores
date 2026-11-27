@@ -25,7 +25,7 @@ def compilar(fonte: str) -> str | None:
     return gerador.gerar(arvore)
 
 
-def main():
+def main() -> None:
     if len(sys.argv) < 2:
         print("Uso: python coda.py <programa> [saida.mepa]")
         sys.exit(1)

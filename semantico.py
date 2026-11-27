@@ -8,14 +8,14 @@ from visitador import Visitador
 
 class AnalisadorSemantico(Visitador):
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.ts = TabelaSimbolos()
         self.erros = []
         self.proximo_endereco = 0
         self.funcao_atual = None
         self.achou_return = False
 
-    def erro(self, linha: int, mensagem: str):
+    def erro(self, linha: int, mensagem: str) -> None:
         self.erros.append((linha, mensagem))
 
     def analisar(self, programa: ast.Programa) -> bool:
@@ -25,7 +25,7 @@ class AnalisadorSemantico(Visitador):
 
     # ---------- programa ----------
 
-    def visita_Programa(self, no: ast.Programa):
+    def visita_Programa(self, no: ast.Programa) -> None:
         for declaracao in no.variaveis:
             self.visita(declaracao)
         for funcao in no.funcoes:
@@ -35,7 +35,7 @@ class AnalisadorSemantico(Visitador):
 
     # ---------- declarações ----------
 
-    def visita_Vari(self, no: ast.Vari):
+    def visita_Vari(self, no: ast.Vari) -> None:
         if self.ts.existe_no_escopo(no.nome):
             self.erro(no.linha, f"variável '{no.nome}' já declarada")
             return
@@ -47,7 +47,7 @@ class AnalisadorSemantico(Visitador):
         no.simbolo = simbolo
         self.ts.instala(simbolo)
 
-    def visita_Param(self, no: ast.Param):
+    def visita_Param(self, no: ast.Param) -> None:
         if self.ts.existe_no_escopo(no.nome):
             self.erro(no.linha, f"parâmetro '{no.nome}' já declarado")
             return
@@ -59,7 +59,7 @@ class AnalisadorSemantico(Visitador):
         no.simbolo = simbolo
         self.ts.instala(simbolo)
 
-    def visita_Func(self, no: ast.Func):
+    def visita_Func(self, no: ast.Func) -> None:
         if self.ts.existe_no_escopo(no.nome):
             self.erro(no.linha, f"função '{no.nome}' já declarada")
             return
@@ -91,14 +91,14 @@ class AnalisadorSemantico(Visitador):
 
     # ---------- comandos ----------
 
-    def visita_Atrib(self, no: ast.Atrib):
+    def visita_Atrib(self, no: ast.Atrib) -> None:
         tipo_expr = self.visita(no.expressao)
         tipo_var = self.visita(no.variavel)
 
         if tipo_expr != 'erro' and tipo_var != 'erro' and tipo_expr != tipo_var:
             self.erro(no.linha, f"atribuição de {tipo_expr} a variável {tipo_var}")
 
-    def visita_If(self, no: ast.If):
+    def visita_If(self, no: ast.If) -> None:
         tipo = self.visita(no.condicao)
         if tipo != 'erro' and tipo != 'bool':
             self.erro(no.linha, "condição do if deve ser bool")
@@ -108,7 +108,7 @@ class AnalisadorSemantico(Visitador):
         for comando in no.senao:
             self.visita(comando)
 
-    def visita_While(self, no: ast.While):
+    def visita_While(self, no: ast.While) -> None:
         tipo = self.visita(no.condicao)
         if tipo != 'erro' and tipo != 'bool':
             self.erro(no.linha, "condição do while deve ser bool")
@@ -116,7 +116,7 @@ class AnalisadorSemantico(Visitador):
         for comando in no.corpo:
             self.visita(comando)
 
-    def visita_Return(self, no: ast.Return):
+    def visita_Return(self, no: ast.Return) -> None:
         tipo = self.visita(no.expressao)
 
         if self.funcao_atual is None:
@@ -131,15 +131,15 @@ class AnalisadorSemantico(Visitador):
         if tipo != 'erro' and tipo != self.funcao_atual.tipo:
             self.erro(no.linha, f"return de {tipo} em função {self.funcao_atual.tipo}")
 
-    def visita_Read(self, no: ast.Read):
+    def visita_Read(self, no: ast.Read) -> None:
         for variavel in no.leitura:
             self.visita(variavel)
 
-    def visita_Print(self, no: ast.Print):
+    def visita_Print(self, no: ast.Print) -> None:
         for expressao in no.escrita:
             self.visita(expressao)
 
-    def visita_ChamadaCmd(self, no: ast.ChamadaCmd):
+    def visita_ChamadaCmd(self, no: ast.ChamadaCmd) -> None:
         self.confere_chamada(no.chamada)
 
     # ---------- expressões (retornam o tipo: 'int', 'bool' ou 'erro') ----------

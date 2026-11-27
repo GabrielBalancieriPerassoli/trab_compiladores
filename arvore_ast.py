@@ -119,7 +119,7 @@ class Booleano(Expr):
 
 # ---------- impressora ----------
 
-def print_ast(no, nivel=0):
+def print_ast(no: object, nivel: int = 0) -> None:
 
     indent = '    ' * nivel
 
