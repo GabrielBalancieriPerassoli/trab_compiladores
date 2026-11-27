@@ -1,0 +1,10 @@
+program Basico { 
+	//declaracoes
+	int x;
+	bool ativo;
+	//comandos
+	x = 7;
+	ativo = true; 
+	x = x + 3; 
+	print(x, ativo); 
+}

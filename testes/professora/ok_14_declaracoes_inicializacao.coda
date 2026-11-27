@@ -1,0 +1,17 @@
+program declaracoes {
+	// declaracoes
+    int a;        
+    int b;
+	bool neg;
+	bool ok;
+	int c;
+	// comandos
+	b = 7;
+	ok = true;
+    c = b * 2 + 1;
+
+	neg = !ok;
+
+    a = c - b;
+    print(a, b, c, ok, neg);
+}

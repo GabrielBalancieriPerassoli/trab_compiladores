@@ -1,0 +1,7 @@
+program void_teste {
+	fun f(int a) -> void {
+		print(a);
+	} 
+	
+	f(12);
+}
