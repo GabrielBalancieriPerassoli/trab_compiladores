@@ -15,6 +15,12 @@ class AnalisadorSemantico(Visitador):
         self.funcao_atual = None
         self.achou_return = False
 
+    def visita(self, no: ast.No | None) -> str | None:
+        resultado = super().visita(no)
+        if isinstance(no, ast.Expr):
+            no.tipo = resultado
+        return resultado
+
     def erro(self, linha: int, mensagem: str) -> None:
         self.erros.append((linha, mensagem))
 
@@ -140,7 +146,7 @@ class AnalisadorSemantico(Visitador):
             self.visita(expressao)
 
     def visita_ChamadaCmd(self, no: ast.ChamadaCmd) -> None:
-        self.confere_chamada(no.chamada)
+        no.chamada.tipo = self.confere_chamada(no.chamada)
 
     # ---------- expressões (retornam o tipo: 'int', 'bool' ou 'erro') ----------
 
